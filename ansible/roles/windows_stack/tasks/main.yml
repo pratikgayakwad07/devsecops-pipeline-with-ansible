@@ -1,0 +1,46 @@
+---
+- name: Ensure temp directory exists
+  ansible.windows.win_file:
+    path: C:\temp
+    state: directory
+
+- name: Download Python 3.11 installer
+  ansible.windows.win_get_url:
+    url: https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe
+    dest: C:\temp\python-3.11.9-amd64.exe
+
+- name: Install Python 3.11
+  ansible.windows.win_package:
+    path: C:\temp\python-3.11.9-amd64.exe
+    arguments: /quiet InstallAllUsers=1 PrependPath=1 Include_test=0
+    state: present
+    expected_return_code: [0, 1641, 3010]
+
+- name: Create directory for PythonApp
+  ansible.windows.win_file:
+    path: C:\inetpub\wwwroot\PythonApp
+    state: directory
+
+- name: Copy PythonApp files
+  ansible.windows.win_copy:
+    src: app_dist/
+    dest: C:\inetpub\wwwroot\PythonApp\
+
+- name: Install PythonApp dependencies
+  ansible.windows.win_shell: |
+    "C:\Program Files\Python311\python.exe" -m pip install --upgrade pip
+    "C:\Program Files\Python311\python.exe" -m pip install -r C:\inetpub\wwwroot\PythonApp\requirements.txt
+
+- name: Open port 80 in Windows Firewall
+  ansible.windows.win_shell: |
+    if (-not (Get-NetFirewallRule -DisplayName "PythonApp HTTP 80" -ErrorAction SilentlyContinue)) {
+      New-NetFirewallRule -DisplayName "PythonApp HTTP 80" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
+    }
+
+- name: Register and start PythonApp scheduled task on port 80
+  ansible.windows.win_shell: |
+    $action = New-ScheduledTaskAction -Execute "C:\Program Files\Python311\Scripts\waitress-serve.exe" -Argument "--host=0.0.0.0 --port=80 app:app" -WorkingDirectory "C:\inetpub\wwwroot\PythonApp"
+    $trigger = New-ScheduledTaskTrigger -AtStartup
+    $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName "PythonAppService" -Action $action -Trigger $trigger -Principal $principal -Force
+    Start-ScheduledTask -TaskName "PythonAppService"

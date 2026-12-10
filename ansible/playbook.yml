@@ -1,20 +1,16 @@
----
-- name: Configure Flask Server
-  hosts: flask_server
+- name: Configure Linux Server
+  hosts: linux
   become: yes
+  collections:
+    - ansible.builtin
   roles:
-    - flask_app
+    - linux_stack
 
-- name: Configure Jenkins Server
-  hosts: jenkins_server
-  become: yes
+- name: Configure Windows Server
+  hosts: windows
+  become: no
+  collections:
+    - ansible.windows
+    - community.windows
   roles:
-    - jenkins_setup
-
-- name: prometheus and grafana
-  hosts: monitoring_server
-  become: yes
-  roles:
-    - prometheus
-    - grafana  
-
+    - windows_stack
