@@ -6,7 +6,7 @@ region       = "us-east-1"
 vpc_cidr            = "10.20.30.0/24"
 public_subnet_cidr  = "10.20.30.0/26"
 private_subnet_cidr = "10.20.30.64/26"
-availability_zone   = ["us-east-1a", "us-east-1b"]
+availability_zone   = "us-east-1a"
 
 # --- Compute ---
 instance_type = "c7i-flex.large"
