@@ -11,8 +11,7 @@ variable "public_subnet_id" {
 }
 
 variable "instance_type" {
-  type    = string
-  default = "c7i-flex.large"
+  type = string
 }
 
 variable "public_key" {

@@ -112,6 +112,20 @@ resource "aws_instance" "ansible_controller" {
 
   vpc_security_group_ids = [aws_security_group.controller_sg.id]
 
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    encrypted = true
+  }
+
+  user_data = <<-EOF
+    #!/bin/bash
+    apt-get update -y
+    apt-get install -y python3-pip python3-venv
+  EOF
+
   tags = {
     Name = "${var.project_name}-controller"
   }
@@ -126,6 +140,14 @@ resource "aws_instance" "linux_host" {
 
   vpc_security_group_ids = [aws_security_group.linux_sg.id]
 
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    encrypted = true
+  }
+
   tags = {
     Name = "${var.project_name}-linux-worker"
   }
@@ -139,6 +161,14 @@ resource "aws_instance" "windows_host" {
   key_name      = var.controller_key_name
 
   vpc_security_group_ids = [aws_security_group.windows_sg.id]
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    encrypted = true
+  }
 
   user_data = <<EOF
 <powershell>
