@@ -28,8 +28,8 @@
 
 - name: Install PythonApp dependencies
   ansible.windows.win_shell: |
-    "C:\Program Files\Python311\python.exe" -m pip install --upgrade pip
-    "C:\Program Files\Python311\python.exe" -m pip install -r C:\inetpub\wwwroot\PythonApp\requirements.txt
+    & "C:\Program Files\Python311\python.exe" -m pip install --upgrade pip
+    & "C:\Program Files\Python311\python.exe" -m pip install -r C:\inetpub\wwwroot\PythonApp\requirements.txt
 
 - name: Open port 80 in Windows Firewall
   ansible.windows.win_shell: |
