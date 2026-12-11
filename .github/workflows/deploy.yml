@@ -176,8 +176,9 @@ jobs:
           ssh controller "~/ansible_venv/bin/ansible-galaxy collection install ansible.windows community.windows"
           
           # 6. Upload App Artifacts (Inject into Role Files)
-          ssh controller "mkdir -p /home/ubuntu/ansible/roles/windows_stack/files/app_dist"
+          ssh controller "mkdir -p /home/ubuntu/ansible/roles/windows_stack/files/app_dist /home/ubuntu/ansible/roles/linux_stack/files/app_dist"
           scp -r PythonApp/. controller:/home/ubuntu/ansible/roles/windows_stack/files/app_dist/
+          scp -r PythonApp/. controller:/home/ubuntu/ansible/roles/linux_stack/files/app_dist/
 
       - name: Execute Remote Playbook
         run: |

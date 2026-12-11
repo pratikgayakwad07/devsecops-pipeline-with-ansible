@@ -4,56 +4,73 @@
     update_cache: yes
     cache_valid_time: 3600
 
-- name: Install Nginx
+- name: Install Nginx, Python3 pip, and venv
   apt:
-    name: nginx
+    name:
+      - nginx
+      - python3-pip
+      - python3-venv
     state: present
 
-- name: Install MySQL Server
-  apt:
-    name: mysql-server
-    state: present
+- name: Create PythonApp directory
+  file:
+    path: /opt/PythonApp
+    state: directory
+    mode: "0755"
 
-- name: Install gnupg and curl
-  apt:
-    name: "{{ item }}"
-    state: present
-  loop: [gnupg, curl]
+- name: Copy PythonApp files
+  copy:
+    src: app_dist/
+    dest: /opt/PythonApp/
 
-- name: Add MongoDB GPG key
-  apt_key:
-    url: https://www.mongodb.org/static/pgp/server-7.0.asc
-    state: present
+- name: Create virtualenv and install PythonApp dependencies
+  pip:
+    requirements: /opt/PythonApp/requirements.txt
+    virtualenv: /opt/PythonApp/venv
+    virtualenv_command: python3 -m venv
 
-- name: Add MongoDB repository
-  apt_repository:
-    repo: "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse"
-    state: present
-    filename: mongodb-org-7.0
+- name: Create systemd service for PythonApp
+  copy:
+    dest: /etc/systemd/system/pythonapp.service
+    content: |
+      [Unit]
+      Description=PythonApp Flask Service
+      After=network.target
 
-- name: Update apt cache for MongoDB
-  apt:
-    update_cache: yes
+      [Service]
+      User=www-data
+      WorkingDirectory=/opt/PythonApp
+      ExecStart=/opt/PythonApp/venv/bin/waitress-serve --host=127.0.0.1 --port=8000 app:app
+      Restart=always
 
-- name: Install MongoDB (Official)
-  apt:
-    name: mongodb-org
-    state: present
+      [Install]
+      WantedBy=multi-user.target
 
-- name: Ensure Nginx is running
-  service:
-    name: nginx
-    state: started
+- name: Configure Nginx reverse proxy for PythonApp
+  copy:
+    dest: /etc/nginx/sites-available/default
+    content: |
+      server {
+          listen 80 default_server;
+          server_name _;
+
+          location / {
+              proxy_pass http://127.0.0.1:8000;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          }
+      }
+
+- name: Reload systemd and start PythonApp
+  systemd:
+    name: pythonapp
+    daemon_reload: yes
+    state: restarted
     enabled: yes
 
-- name: Ensure MySQL is running
+- name: Restart Nginx
   service:
-    name: mysql
-    state: started
-    enabled: yes
-
-- name: Ensure MongoDB is running
-  service:
-    name: mongod
-    state: started
+    name: nginx
+    state: restarted
     enabled: yes
