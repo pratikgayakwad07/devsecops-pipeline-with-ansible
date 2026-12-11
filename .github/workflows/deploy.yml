@@ -183,6 +183,7 @@ jobs:
         run: |
           # We pass the password via Base64 to ensure NO characters get corrupted by the shell
           export PASS_B64=$(echo -n "${{ secrets.WINDOWS_PASSWORD }}" | base64 -w 0)
-          ssh controller "export WINDOWS_PASSWORD=\$(echo $PASS_B64 | base64 -d) && cd /home/ubuntu/ansible && /home/ubuntu/ansible_venv/bin/ansible-playbook -i inventory.ini playbook.yml"
+          ssh controller "for i in 1 2 3 4 5 6; do ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 -i /home/ubuntu/id_rsa ubuntu@${{ needs.terraform.outputs.linux_ip }} echo ok && break || sleep 10; done"
+          ssh controller "export ANSIBLE_HOST_KEY_CHECKING=False && export WINDOWS_PASSWORD=\$(echo $PASS_B64 | base64 -d) && cd /home/ubuntu/ansible && /home/ubuntu/ansible_venv/bin/ansible-playbook -i inventory.ini playbook.yml"
         env:
           ANSIBLE_HOST_KEY_CHECKING: False
