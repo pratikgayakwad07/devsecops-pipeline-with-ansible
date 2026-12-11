@@ -9,5 +9,5 @@ private_subnet_cidr = "10.20.30.64/26"
 availability_zone   = "us-east-1a"
 
 # --- Compute ---
-instance_type = "c7i-flex.large"
+instance_type = "t2.micro"
 

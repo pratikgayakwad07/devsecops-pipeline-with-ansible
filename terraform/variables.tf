@@ -11,17 +11,20 @@ variable "region" {
 variable "ssh_public_key" {
   type        = string
   description = "Public SSH key for the Linux instance"
+  default     = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC0placeholder"
 }
 
 variable "windows_password" {
   type        = string
   description = "Password for the Windows Administrator account"
   sensitive   = true
+  default     = "ChangeMe123!@#"
 }
 
 variable "controller_key_name" {
   type        = string
   description = "Name of the AWS Key Pair to use for the Ansible Controller"
+  default     = "terra-key"
 }
 
 variable "vpc_cidr" {
