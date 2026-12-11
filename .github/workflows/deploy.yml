@@ -100,7 +100,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
           TF_VAR_windows_password: ${{ secrets.WINDOWS_PASSWORD }}
-          TF_VAR_controller_key_name: terra-key
+          TF_VAR_controller_key_name: gen-key
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'
@@ -111,7 +111,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
           TF_VAR_windows_password: ${{ secrets.WINDOWS_PASSWORD }}
-          TF_VAR_controller_key_name: terra-key
+          TF_VAR_controller_key_name: gen-key
 
       - name: Get Outputs
         id: output
@@ -139,7 +139,11 @@ jobs:
 
       - name: Prepare Ansible Controller
         run: |
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > id_rsa
+          if [ -z "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
+            echo "ERROR: SSH_PRIVATE_KEY secret is empty or not set in GitHub Repository Secrets."
+            exit 1
+          fi
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" | tr -d '\r' > id_rsa
           chmod 600 id_rsa
           
           # Setup SSH config for easy access
